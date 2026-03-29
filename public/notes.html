@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gitbud - Context-Aware Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            --neon-blue: #00d4ff;
+            --neon-purple: #b100ff;
+            --neon-green: #39ff14;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Animated background blobs */
+        .background-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #b100ff, transparent);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #00d4ff, transparent);
+            top: 50%;
+            right: -150px;
+            animation-delay: 2s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #39ff14, transparent);
+            bottom: -50px;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(50px, -50px); }
+            66% { transform: translate(-50px, 50px); }
+        }
+
+        /* Navbar */
+        nav {
+            position: relative;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Profile Icon & Dropdown */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-left: 30px;
+            z-index: 200;
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            box-shadow: 0 0 16px 4px var(--neon-blue), 0 0 32px 8px var(--neon-purple);
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.2s;
+            user-select: none;
+        }
+
+        .profile-icon:hover {
+            box-shadow: 0 0 32px 8px var(--neon-blue), 0 0 48px 16px var(--neon-purple);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 52px;
+            right: 0;
+            min-width: 150px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            backdrop-filter: blur(18px);
+            padding: 12px 0;
+            z-index: 300;
+            animation: dropdownFadeIn 0.25s;
+        }
+
+        .profile-dropdown ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .profile-dropdown li {
+            padding: 12px 24px;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            border-radius: 8px;
+        }
+
+        .profile-dropdown li:hover {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: #fff;
+        }
+
+        .profile-dropdown a {
+            color: inherit;
+            text-decoration: none;
+            display: block;
+        }
+
+        @keyframes dropdownFadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Page Heading */
+        .page-heading {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 60px 20px 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .page-heading h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .page-heading p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main Content Section */
+        .notes-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .notes-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .notes-card:hover {
+            border: 1px solid rgba(0, 212, 255, 0.5);
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 8px 50px rgba(0, 212, 255, 0.3), inset 0 0 40px rgba(0, 212, 255, 0.05);
+        }
+
+        /* Textarea */
+        .notes-textarea-container {
+            margin-bottom: 30px;
+        }
+
+        .notes-textarea-container label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--neon-blue);
+        }
+
+        .notes-textarea {
+            width: 100%;
+            height: 200px;
+            padding: 16px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .notes-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            background: rgba(0, 212, 255, 0.08);
+            border: 1px solid rgba(0, 212, 255, 0.6);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        /* Button */
+        .btn-generate {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+            letter-spacing: 1px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.8), 0 0 80px rgba(177, 0, 255, 0.5);
+        }
+
+        .btn-generate:active {
+            transform: translateY(-2px);
+        }
+
+        /* Output Section */
+        .output-section {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .output-column-main {
+            flex: 4;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-column-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+
+        .output-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--neon-green);
+        }
+
+        .output-box {
+            background: rgba(57, 255, 20, 0.05);
+            border: 1px solid rgba(57, 255, 20, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            min-height: 150px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            line-height: 1.8;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .output-box-small {
+            background: rgba(177, 0, 255, 0.05);
+            border: 1px solid rgba(177, 0, 255, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            min-height: 150px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            line-height: 1.8;
+            transition: all 0.3s ease;
+        }
+
+        .output-box:hover {
+            background: rgba(57, 255, 20, 0.08);
+            border: 1px solid rgba(57, 255, 20, 0.6);
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+        }
+
+        .output-box-small {
+            padding: 16px;
+            min-height: 100px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+
+        .output-box-small:hover {
+            background: rgba(177, 0, 255, 0.08);
+            border: 1px solid rgba(177, 0, 255, 0.6);
+            box-shadow: 0 0 20px rgba(177, 0, 255, 0.2);
+        }
+
+        .output-box-small ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .output-box-small li {
+            margin-bottom: 8px;
+            color: rgba(177, 0, 255, 0.8);
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 768px) {
+            .output-section {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .output-column-main,
+            .output-column-side {
+                flex: none;
+                width: 100%;
+            }
+
+            .output-box,
+            .output-box-small {
+                max-height: none;
+            }
+        }
+
+        .placeholder-text {
+            color: rgba(255, 255, 255, 0.4);
+            font-style: italic;
+        }
+
+        /* Tab System */
+        .tabs-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            padding-bottom: 16px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: 2px solid transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            border: 2px solid var(--neon-blue);
+            background: rgba(0, 212, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Upload Section */
+        .upload-container {
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 2px dashed rgba(0, 212, 255, 0.4);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(0, 212, 255, 0.03);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-box:hover {
+            border: 2px dashed rgba(0, 212, 255, 0.8);
+            background: rgba(0, 212, 255, 0.08);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .upload-box.dragover {
+            border: 2px dashed var(--neon-blue);
+            background: rgba(0, 212, 255, 0.12);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .upload-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .upload-text strong {
+            color: var(--neon-blue);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid rgba(57, 255, 20, 0.3);
+            border-radius: 8px;
+            color: var(--neon-green);
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .btn-process {
+            background: linear-gradient(135deg, var(--neon-green), #00d4ff);
+            color: #000;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.4);
+            letter-spacing: 1px;
+            width: 100%;
+            margin-bottom: 30px;
+            margin-top: 16px;
+        }
+
+        .btn-process:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 50px rgba(57, 255, 20, 0.8), 0 0 80px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-process:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 80px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 25px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .nav-links {
+                gap: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .page-heading h1 {
+                font-size: 36px;
+            }
+
+            .notes-container {
+                padding: 20px 15px;
+            }
+
+            .notes-card {
+                padding: 25px;
+            }
+
+            .notes-textarea {
+                height: 150px;
+            }
+
+            .blob-1 {
+                width: 250px;
+                height: 250px;
+            }
+
+            .blob-2 {
+                width: 300px;
+                height: 300px;
+            }
+
+            .blob-3 {
+                width: 200px;
+                height: 200px;
+            }
+
+            .profile-menu-container {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html {
+                font-size: 14px;
+            }
+
+            nav {
+                padding: 12px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .page-heading h1 {
+                font-size: 28px;
+            }
+
+            .page-heading p {
+                font-size: 14px;
+            }
+
+            .notes-container {
+                padding: 15px 10px;
+            }
+
+            .notes-card {
+                padding: 20px;
+            }
+
+            .notes-textarea {
+                height: 120px;
+                font-size: 12px;
+            }
+
+            .btn-generate {
+                padding: 12px 25px;
+                font-size: 13px;
+            }
+
+            .btn-process {
+                padding: 12px 25px;
+                font-size: 13px;
+            }
+
+            .output-box,
+            .output-box-small {
+                font-size: 12px;
+                padding: 12px;
+                min-height: 80px;
+            }
+
+            .output-box {
+                font-size: 12px;
+                min-height: 120px;
+            }
+
+            .tabs-container {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .upload-box {
+                padding: 25px;
+            }
+
+            .upload-icon {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Blobs -->
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo" onclick="window.location.href='home.html'">Gitbud</div>
+        <ul class="nav-links">
+            <li><a href="home.html#dashboard">Dashboard</a></li>
+            <li><a href="home.html#notes">My Notes</a></li>
+            <li><a href="home.html#quizzes">Quizzes</a></li>
+            <li><a href="home.html#community">Community</a></li>
+        </ul>
+        <div class="profile-menu-container">
+            <div class="profile-icon" id="profileIcon">K</div>
+            <div class="profile-dropdown" id="profileDropdown">
+                <ul>
+                    <li><a href="#profile">Profile</a></li>
+                    <li id="dropdownLogout">Logout</li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Heading -->
+    <section class="page-heading">
+        <h1>Context-Aware Notes</h1>
+        <p>AI-powered note generation and organization</p>
+    </section>
+
+    <!-- Main Content -->
+    <section class="notes-container">
+        <div class="notes-card">
+            <!-- Tab Navigation -->
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="paste-tab">📝 Paste Notes</button>
+                <button class="tab-btn" data-tab="upload-tab">📄 Upload PDF</button>
+            </div>
+
+            <!-- Tab 1: Paste Notes -->
+            <div id="paste-tab" class="tab-content active">
+                <div class="notes-textarea-container">
+                    <label for="notesInput">Enter your notes or topic:</label>
+                    <textarea 
+                        id="notesInput" 
+                        class="notes-textarea" 
+                        placeholder="Paste your raw notes, lecture content, or topic details here. Our AI will structure and organize them intelligently..."
+                    ></textarea>
+                </div>
+
+                <!-- Generate Button -->
+                <button class="btn-generate" id="generateBtn">Generate Structured Notes</button>
+
+                <!-- Output Section - Two Column Layout -->
+                <div class="output-section">
+                    <!-- Main Output Column (4 parts) -->
+                    <div class="output-column-main">
+                        <h3>📋 Structured Notes</h3>
+                        <div class="output-box" id="structuredOutput">
+                            <span class="placeholder-text">Your structured notes will appear here after generation...</span>
+                        </div>
+                    </div>
+
+                    <!-- Side Output Column (1 part) -->
+                    <div class="output-column-side">
+                        <h3>⚠️ Missing Context</h3>
+                        <div class="output-box-small" id="missingContextOutput">
+                            <span class="placeholder-text">Areas needing more information will be highlighted here...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Upload PDF -->
+            <div id="upload-tab" class="tab-content">
+                <div class="upload-container">
+                    <div class="upload-box" id="uploadBox">
+                        <span class="upload-icon">📁</span>
+                        <div class="upload-text">Drag and drop your PDF here</div>
+                        <div class="upload-text">or <strong>click to browse</strong></div>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            class="file-input" 
+                            accept=".pdf"
+                        >
+                    </div>
+                    <div id="fileName" class="file-name" style="display: none;"></div>
+                </div>
+
+                <!-- Process Button -->
+                <button class="btn-process" id="processBtn" disabled>Process PDF</button>
+
+                <!-- Output Section - Two Column Layout -->
+                <div class="output-section">
+                    <!-- Main Output Column (4 parts) -->
+                    <div class="output-column-main">
+                        <h3>📋 Structured Notes</h3>
+                        <div class="output-box" id="outputBoxPdf">
+                            <span class="placeholder-text">Your structured notes from PDF will appear here...</span>
+                        </div>
+                    </div>
+
+                    <!-- Side Output Column (1 part) -->
+                    <div class="output-column-side">
+                        <h3>⚠️ Missing Context</h3>
+                        <div class="output-box-small" id="contextBoxPdf">
+                            <span class="placeholder-text">Missing context insights will appear here...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Gitbud. All rights reserved. | <a href="#" style="color: inherit; text-decoration: none;">Privacy</a> | <a href="#" style="color: inherit; text-decoration: none;">Terms</a></p>
+    </footer>
+
+    <script>
+        // Profile Dropdown Functionality
+        const profileIcon = document.getElementById('profileIcon');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const dropdownLogout = document.getElementById('dropdownLogout');
+
+        // Toggle dropdown
+        profileIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (profileDropdown.style.display === 'block') {
+                if (!profileDropdown.contains(e.target) && !profileIcon.contains(e.target)) {
+                    profileDropdown.style.display = 'none';
+                }
+            }
+        });
+
+        // Logout from dropdown
+        dropdownLogout.addEventListener('click', () => {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = '/index.html';
+        });
+
+        // Tab Switching
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+
+                // Remove active class from all buttons and contents
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+
+                // Add active class to clicked button and corresponding content
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Generate Notes Button
+        const generateBtn = document.getElementById('generateBtn');
+        const noteInput = document.getElementById('notesInput');
+        const outputBox = document.getElementById('structuredOutput');
+        const contextBox = document.getElementById('missingContextOutput');
+
+        generateBtn.addEventListener('click', async () => {
+            const inputText = noteInput.value.trim();
+            
+            if (!inputText) {
+                outputBox.innerHTML = '<span class="placeholder-text" style="color: #ff6b6b;">Please enter some notes first...</span>';
+                contextBox.innerHTML = '<span class="placeholder-text">Add content to generate context analysis...</span>';
+                return;
+            }
+
+            // Show loading state
+            const originalText = generateBtn.textContent;
+            generateBtn.textContent = 'Generating...';
+            generateBtn.disabled = true;
+
+            try {
+                // Call backend API
+                console.log('🔄 Sending request to /generate-notes with text:', inputText.substring(0, 50) + '...');
+                
+                const response = await fetch('/generate-notes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: inputText })
+                });
+
+                console.log('📡 Response status:', response.status);
+                
+                const fullResponse = await response.json();
+                console.log('📥 Full response from server:', fullResponse);
+
+                if (!response.ok || !fullResponse.success) {
+                    throw new Error(fullResponse.error || 'Failed to generate notes');
+                }
+
+                // EXTRACT DATA CORRECTLY
+                const data = fullResponse.data;
+                console.log('✓ Extracted data:', data);
+                console.log('✓ structured_notes:', data.structured_notes ? data.structured_notes.substring(0, 100) + '...' : 'MISSING');
+                console.log('✓ missing_context:', data.missing_context);
+
+                // Validate structured_notes
+                let structuredNotes = data.structured_notes;
+                if (!structuredNotes || structuredNotes.trim().length === 0) {
+                    console.warn('⚠ structured_notes is empty!');
+                    structuredNotes = '(No structured notes generated)';
+                }
+
+                // Validate missing_context
+                let missingContext = data.missing_context;
+                if (!Array.isArray(missingContext)) {
+                    console.warn('⚠ missing_context is not an array, converting...');
+                    missingContext = [];
+                }
+                missingContext = missingContext.filter(item => typeof item === 'string' && item.trim().length > 0);
+
+                console.log('✓ Validated structured_notes length:', structuredNotes.length);
+                console.log('✓ Validated missing_context items:', missingContext.length);
+
+                // DISPLAY STRUCTURED NOTES IN STRUCTURED OUTPUT BOX
+                console.log('📌 Updating structuredOutput element...');
+                structuredNotes = structuredNotes.trim();
+                
+                outputBox.innerHTML = `
+                    <strong style="color: var(--neon-green);">📝 Structured Notes:</strong>
+                    <br><br>
+                    ${structuredNotes.split('\n').map(line => {
+                        if (line.startsWith('##')) {
+                            return `<strong style="color: var(--neon-green); margin-top: 12px; display: block;">${line.replace(/^#+\s*/, '')}</strong>`;
+                        } else if (line.startsWith('- ') || line.startsWith('• ')) {
+                            return `<div style="margin-left: 12px; margin-bottom: 6px;">• ${line.replace(/^[-•]\s*/, '')}</div>`;
+                        } else if (line.trim()) {
+                            return `<div style="margin-bottom: 8px;">${line}</div>`;
+                        }
+                        return '';
+                    }).join('')}
+                `;
+
+                // DISPLAY MISSING CONTEXT IN MISSING CONTEXT OUTPUT BOX
+                console.log('📌 Updating missingContextOutput element...');
+                
+                let missingContextHTML;
+                if (missingContext.length > 0) {
+                    console.log('✓ Displaying', missingContext.length, 'missing context items');
+                    missingContextHTML = missingContext
+                        .map(item => {
+                            console.log('  - Item:', item);
+                            return `<li style="margin-bottom: 8px; color: rgba(177, 0, 255, 0.9);">${item}</li>`;
+                        })
+                        .join('');
+                } else {
+                    console.log('✓ No missing context - showing success message');
+                    missingContextHTML = '<li style="color: rgba(177, 0, 255, 0.9);">No major missing context detected ✅</li>';
+                }
+
+                contextBox.innerHTML = `
+                    <ul style="padding-left: 20px; margin: 0;">
+                        ${missingContextHTML}
+                    </ul>
+                `;
+
+                console.log('✓✓✓ Both output boxes updated successfully!');
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                console.error('Error message:', error.message);
+                console.error('Stack:', error.stack);
+                
+                outputBox.innerHTML = `<span class="placeholder-text" style="color: #ff6b6b;">❌ Error: ${error.message}</span>`;
+                contextBox.innerHTML = `<span class="placeholder-text" style="color: #ff6b6b;">Please try again</span>`;
+                alert(`Error generating notes: ${error.message}`);
+            } finally {
+                // Restore button state
+                generateBtn.textContent = originalText;
+                generateBtn.disabled = false;
+            }
+        });
+
+        // PDF Upload Functionality
+        const uploadBox = document.getElementById('uploadBox');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const processBtn = document.getElementById('processBtn');
+
+        // Click upload box to open file dialog
+        uploadBox.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Handle file selection
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && file.type === 'application/pdf') {
+                fileName.textContent = `✓ Selected: ${file.name}`;
+                fileName.style.display = 'block';
+                processBtn.disabled = false;
+            } else if (file) {
+                fileName.textContent = '✗ Please select a PDF file';
+                fileName.style.display = 'block';
+                processBtn.disabled = true;
+            }
+        });
+
+        // Drag and drop functionality
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'application/pdf') {
+                    fileInput.files = files;
+                    fileName.textContent = `✓ Selected: ${file.name}`;
+                    fileName.style.display = 'block';
+                    processBtn.disabled = false;
+                } else {
+                    fileName.textContent = '✗ Please drop a PDF file';
+                    fileName.style.display = 'block';
+                    processBtn.disabled = true;
+                }
+            }
+        });
+
+        // Process PDF Button
+        processBtn.addEventListener('click', () => {
+            const file = fileInput.files[0];
+            if (file) {
+                const outputBoxPdf = document.getElementById('outputBoxPdf');
+                const contextBoxPdf = document.getElementById('contextBoxPdf');
+                
+                // Populate Structured Notes
+                outputBoxPdf.innerHTML = `
+                    <strong style="color: var(--neon-green);">📄 PDF Processing:</strong>
+                    <br><br>
+                    <strong>File:</strong> ${file.name}
+                    <br>
+                    <strong>Size:</strong> ${(file.size / 1024).toFixed(2)} KB
+                    <br><br>
+                    <strong>Extracted Content:</strong><br>
+                    • Content extracted from PDF<br>
+                    • Key sections identified<br>
+                    • Structure organized
+                    <br><br>
+                    <em>(PDF processing placeholder - ready for backend integration)</em>
+                `;
+
+                // Populate Missing Context
+                contextBoxPdf.innerHTML = `
+                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                        <li style="margin-bottom: 8px; color: rgba(177, 0, 255, 0.9);">• Add explanations</li>
+                        <li style="margin-bottom: 8px; color: rgba(177, 0, 255, 0.9);">• Include diagrams</li>
+                        <li style="margin-bottom: 8px; color: rgba(177, 0, 255, 0.9);">• Reference sources</li>
+                    </ul>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

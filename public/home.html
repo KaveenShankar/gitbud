@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gitbud - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            --neon-blue: #00d4ff;
+            --neon-purple: #b100ff;
+            --neon-green: #39ff14;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Animated background blobs */
+        .background-blobs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #b100ff, transparent);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #00d4ff, transparent);
+            top: 50%;
+            right: -150px;
+            animation-delay: 2s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #39ff14, transparent);
+            bottom: -50px;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(50px, -50px); }
+            66% { transform: translate(-50px, 50px); }
+        }
+
+        /* Navbar */
+        nav {
+            position: relative;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px rgba(255, 107, 107, 0.6);
+        }
+
+        /* Profile Icon & Dropdown */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-left: 30px;
+            z-index: 200;
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            box-shadow: 0 0 16px 4px var(--neon-blue), 0 0 32px 8px var(--neon-purple);
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.2s;
+            user-select: none;
+        }
+
+        .profile-icon:hover {
+            box-shadow: 0 0 32px 8px var(--neon-blue), 0 0 48px 16px var(--neon-purple);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 52px;
+            right: 0;
+            min-width: 150px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            backdrop-filter: blur(18px);
+            padding: 12px 0;
+            z-index: 300;
+            animation: dropdownFadeIn 0.25s;
+        }
+
+        .profile-dropdown ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .profile-dropdown li {
+            padding: 12px 24px;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            border-radius: 8px;
+        }
+
+        .profile-dropdown li:hover {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: #fff;
+        }
+
+        .profile-dropdown a {
+            color: inherit;
+            text-decoration: none;
+            display: block;
+        }
+
+        @keyframes dropdownFadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 50vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-green), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.8), 0 0 80px rgba(177, 0, 255, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Features Section */
+        .features {
+            position: relative;
+            z-index: 1;
+            padding: 80px 50px;
+        }
+
+        .features-heading {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .features-heading h2 {
+            font-size: 44px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .features-heading p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px 30px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), transparent);
+            pointer-events: none;
+            border-radius: 20px;
+        }
+
+        .glass-card:hover {
+            border: 1px solid rgba(0, 212, 255, 0.5);
+            background: rgba(0, 212, 255, 0.05);
+            transform: translateY(-12px);
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.25), inset 0 0 40px rgba(0, 212, 255, 0.05);
+        }
+
+        .card-icon {
+            font-size: 52px;
+            margin-bottom: 24px;
+            display: inline-block;
+        }
+
+        .glass-card h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--neon-blue);
+            position: relative;
+            z-index: 2;
+        }
+
+        .glass-card p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-card.clickable {
+            cursor: pointer;
+        }
+
+        .glass-card.clickable:active {
+            transform: scale(0.98);
+        }
+
+        /* Welcome Section */
+        .welcome-info {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-info .checkmark {
+            color: var(--neon-green);
+            font-weight: 600;
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .welcome-info p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 25px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .nav-links {
+                gap: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .btn-logout {
+                padding: 10px 20px;
+                font-size: 12px;
+            }
+
+            .hero {
+                min-height: 40vh;
+                padding: 40px 20px;
+            }
+
+            .hero h1 {
+                font-size: 42px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .btn-primary {
+                padding: 12px 30px;
+                font-size: 13px;
+            }
+
+            .features {
+                padding: 50px 25px;
+            }
+
+            .features-heading h2 {
+                font-size: 32px;
+            }
+
+            .cards-container {
+                gap: 20px;
+            }
+
+            .glass-card {
+                padding: 30px 20px;
+            }
+
+            .blob-1 {
+                width: 250px;
+                height: 250px;
+            }
+
+            .blob-2 {
+                width: 300px;
+                height: 300px;
+            }
+
+            .blob-3 {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            html {
+                font-size: 14px;
+            }
+
+            nav {
+                padding: 12px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero p {
+                font-size: 14px;
+            }
+
+            .features-heading h2 {
+                font-size: 28px;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .card-icon {
+                font-size: 40px;
+            }
+
+            .glass-card h3 {
+                font-size: 20px;
+            }
+
+            .glass-card p {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-menu-container {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            .profile-dropdown {
+                right: 0;
+                left: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Blobs -->
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">Gitbud</div>
+        <ul class="nav-links">
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#notes">My Notes</a></li>
+            <li><a href="#quizzes">Quizzes</a></li>
+            <li><a href="#community">Community</a></li>
+        </ul>
+        <div class="profile-menu-container">
+            <div class="profile-icon" id="profileIcon">K</div>
+            <div class="profile-dropdown" id="profileDropdown">
+                <ul>
+                    <li><a href="#profile">Profile</a></li>
+                    <li id="dropdownLogout">Logout</li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <section class="welcome-info">
+        <p><span class="checkmark">✓</span>You are logged in</p>
+    </section>
+
+    <!-- Hero Section -->
+    <section class="hero" id="dashboard">
+        <div class="hero-content">
+            <h1>Learn Smarter, Together</h1>
+            <p>Welcome to your personalized learning dashboard. Explore features, connect with peers, and advance your knowledge</p>
+            <button class="btn-primary">Explore Features</button>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="features-heading">
+            <h2>Your Learning Tools</h2>
+            <p>Powerful features to enhance your study experience</p>
+        </div>
+        
+        <div class="cards-container">
+            <!-- Card 1 -->
+            <div class="glass-card clickable" onclick="window.location.href='notes.html'">
+                <div class="card-icon">📝</div>
+                <h3>Context-Aware Notes</h3>
+                <p>Smart note-taking that understands your learning context. Get AI-powered suggestions and automatic organization based on your study patterns.</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="glass-card">
+                <div class="card-icon">🎯</div>
+                <h3>Adaptive Quizzes</h3>
+                <p>Personalized quizzes that adapt to your learning pace. Challenge yourself with questions tailored to your strengths and weaknesses.</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="glass-card">
+                <div class="card-icon">👥</div>
+                <h3>Smart Peer Learning</h3>
+                <p>Connect with peers who share your learning goals. Collaborate, teach, and learn together in an intelligent matching system.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Gitbud. All rights reserved. | <a href="#" style="color: inherit; text-decoration: none;">Privacy</a> | <a href="#" style="color: inherit; text-decoration: none;">Terms</a></p>
+    </footer>
+
+    <script>
+        // Profile Dropdown Functionality
+        const profileIcon = document.getElementById('profileIcon');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const dropdownLogout = document.getElementById('dropdownLogout');
+
+        // Toggle dropdown
+        profileIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (profileDropdown.style.display === 'block') {
+                if (!profileDropdown.contains(e.target) && !profileIcon.contains(e.target)) {
+                    profileDropdown.style.display = 'none';
+                }
+            }
+        });
+
+        // Logout from dropdown
+        dropdownLogout.addEventListener('click', () => {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = '/index.html';
+        });
+
+        // Explore Features button
+        const exploreBtn = document.querySelector('.btn-primary');
+        exploreBtn.addEventListener('click', () => {
+            const featuresSection = document.querySelector('.features');
+            featuresSection.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

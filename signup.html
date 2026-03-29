@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .signup-container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: box-shadow 0.3s ease;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signup-container:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 32px;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group:last-of-type {
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.25s ease;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+        }
+
+        input:hover {
+            border-color: #d0d8e0;
+            background-color: #fafbfc;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: #fff;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.08);
+        }
+
+        input::placeholder {
+            color: #bdc3c7;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 6px;
+            display: block;
+            transition: color 0.25s ease;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px 16px;
+            margin-top: 16px;
+            border: none;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 24px;
+            color: #7f8c8d;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer-text a {
+            color: #3498db;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-text a:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .signup-container {
+                padding: 32px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 28px;
+            }
+
+            .form-group {
+                margin-bottom: 24px;
+            }
+
+            .form-group:last-of-type {
+                margin-bottom: 8px;
+            }
+
+            input {
+                padding: 12px 14px;
+                font-size: 16px;
+            }
+
+            button {
+                padding: 12px 14px;
+                font-size: 15px;
+                margin-top: 14px;
+            }
+
+            .helper-text {
+                font-size: 11px;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <h1>Sign Up</h1>
+        <form>
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    placeholder="Enter your full name"
+                    required
+                >
+                <span class="helper-text">This is how others will know you</span>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    placeholder="Choose a username"
+                    required
+                >
+                <span class="helper-text">Unique identifier for your account</span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="••••••••"
+                    required
+                >
+                <span class="helper-text">Use a strong, secure password</span>
+            </div>
+
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <div class="footer-text">
+            Already have an account? <a href="index.html">Login</a>
+        </div>
+    </div>
+
+    <script>
+        // Get form and button elements
+        const form = document.querySelector('form');
+        const signupButton = document.querySelector('button[type="submit"]');
+
+        // API endpoint configuration
+        const API_URL = 'http://localhost:3000/auth/signup';
+
+        // Handle form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent default form submission and page reload
+
+            // Get form input values and trim whitespace
+            const name = document.getElementById('name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // Validate name field
+            if (!name) {
+                alert('Please enter your full name');
+                document.getElementById('name').focus();
+                return;
+            }
+
+            // Validate username field
+            if (!username) {
+                alert('Please enter a username');
+                document.getElementById('username').focus();
+                return;
+            }
+
+            if (username.length < 3) {
+                alert('Username must be at least 3 characters');
+                document.getElementById('username').focus();
+                return;
+            }
+
+            // Validate password field
+            if (!password) {
+                alert('Please enter a password');
+                document.getElementById('password').focus();
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                document.getElementById('password').focus();
+                return;
+            }
+
+            try {
+                // Disable button and show loading text
+                signupButton.disabled = true;
+                signupButton.textContent = 'Signing up...';
+
+                // Log request details for debugging
+                console.log('Sending signup request to:', API_URL);
+                console.log('Request body:', { name, username, password: '***' });
+
+                // Send POST request to backend with proper headers
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        username: username,
+                        password: password
+                    })
+                });
+
+                // Log response status
+                console.log('Response status:', response.status);
+
+                // Parse JSON response
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                // Handle success response
+                if (response.ok && data.success) {
+                    alert('Signup successful! Redirecting to login...');
+                    window.location.href = 'index.html';
+                } 
+                // Handle failure response
+                else {
+                    const errorMessage = data.message || 'Signup failed, please try again';
+                    alert(errorMessage);
+                    
+                    // Re-enable button and restore text for retry
+                    signupButton.disabled = false;
+                    signupButton.textContent = 'Sign Up';
+                }
+            } catch (error) {
+                // Network or parsing error
+                console.error('Signup error:', error);
+                
+                // Check if it's a CORS issue
+                if (error instanceof TypeError && error.message.includes('fetch')) {
+                    alert('Network error: Cannot connect to server. Make sure:\n1. Server is running (node server.js)\n2. You are accessing this from a web server (not file://)\n3. Server is on localhost:3000');
+                } else {
+                    alert('Signup failed: ' + error.message);
+                }
+                
+                // Re-enable button and restore text for retry
+                signupButton.disabled = false;
+                signupButton.textContent = 'Sign Up';
+            }
+        });
+
+        // Check if form elements exist on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const nameInput = document.getElementById('name');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+
+            if (!nameInput || !usernameInput || !passwordInput) {
+                console.error('Missing form inputs! Check that all input IDs are set correctly.');
+            } else {
+                console.log('Form inputs found correctly:', { nameInput, usernameInput, passwordInput });
+            }
+        });
+    </script>
+</body>
+</html>
